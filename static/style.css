@@ -94,3 +94,31 @@ main {
   font-family: inherit;
   margin: 0 0 8px;
 }
+.plan-panel {
+  background: white;
+  border: 1px solid #e3e6eb;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 8px 0 20px;
+}
+.plan-note { color: #8a5300; font-size: 0.85rem; margin: 0 0 8px; }
+#plan { margin: 0; padding-left: 20px; }
+#plan li { margin: 6px 0; line-height: 1.5; }
+.tool-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #2f6fed;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.tool-found { color: #5b6270; font-size: 0.8rem; margin-left: 6px; }
+.tool-error { color: #c0392b; font-size: 0.8rem; margin-left: 6px; }
+#answer code {
+  background: #f0f2f5;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+}

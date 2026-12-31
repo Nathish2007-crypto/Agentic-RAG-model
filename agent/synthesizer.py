@@ -28,12 +28,16 @@ def split_citations(text):
     )
 
 
-def answer(question, evidence, chat):
+def answer(question, evidence, chat, sub_questions=None):
     if not evidence:
         return Answer("I couldn't find any data for this question.", [], [], [])
 
-    text = chat(SYSTEM, f"Evidence:\n{build_context(evidence)}\n\nQuestion: {question}")
-    text = split_citations(text)
+    user = f"Evidence:\n{build_context(evidence)}\n\nQuestion: {question}"
+    if sub_questions:
+        points = "\n".join(f"- {q}" for q in sub_questions)
+        user += f"\n\nMake sure the answer covers each of these points:\n{points}"
+
+    text = split_citations(chat(SYSTEM, user))
 
     numbers = sorted({int(n) for n in re.findall(r"\[(\d+)\]", text)})
     cited = [n for n in numbers if 1 <= n <= len(evidence)]

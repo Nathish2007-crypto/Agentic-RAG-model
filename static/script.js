@@ -6,6 +6,9 @@ const answerEl = document.getElementById("answer");
 const warningEl = document.getElementById("warning");
 const evidenceEl = document.getElementById("evidence");
 const evCount = document.getElementById("ev-count");
+const planPanel = document.getElementById("plan-panel");
+const planEl = document.getElementById("plan");
+const planNote = document.getElementById("plan-note");
 
 // Text from GitHub and the LLM is untrusted, so escape it before putting it in HTML
 function escapeHtml(text) {
@@ -21,7 +24,9 @@ function safeUrl(url) {
 // Escape, then turn **bold**, new lines and [3] citations into HTML
 function renderAnswer(text, evidence) {
   let html = escapeHtml(text);
+  html = html.replace(/^\s*[*-] /gm, "• ");
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   html = html.replace(/\[(\d+)\]/g, (match, n) => {
     const i = Number(n);
     if (i < 1 || i > evidence.length) return match;
@@ -47,6 +52,19 @@ function renderEvidence(evidence, cited) {
   }).join("");
 }
 
+// Shows the sub-questions the agent made and which tool it picked for each
+function renderPlan(steps, usedFallback) {
+  planEl.innerHTML = steps.map((s) => {
+    const result = s.error
+      ? `<span class="tool-error">failed: ${escapeHtml(s.error)}</span>`
+      : `<span class="tool-found">${s.found} found</span>`;
+    return `<li>${escapeHtml(s.question)}<span class="tool-chip">${escapeHtml(s.tool)}</span>${result}</li>`;
+  }).join("");
+  planNote.hidden = !usedFallback;
+  planNote.textContent = "The planner's reply couldn't be read, so every tool was used.";
+  planPanel.hidden = false;
+}
+
 // Clicking [3] in the answer opens evidence 3 and highlights it
 answerEl.addEventListener("click", (event) => {
   const link = event.target.closest("a.cite");
@@ -66,7 +84,9 @@ form.addEventListener("submit", async (event) => {
 
   btn.disabled = true;
   statusEl.className = "";
-  statusEl.textContent = "Fetching from GitHub and writing the answer...";
+  statusEl.textContent = "Planning, fetching from GitHub and writing the answer...";
+  planPanel.hidden = true;
+  results.hidden = true;
 
   try {
     const res = await fetch("/api/ask", {
@@ -77,6 +97,7 @@ form.addEventListener("submit", async (event) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Something went wrong");
 
+    renderPlan(data.plan, data.plan_fallback);
     answerEl.innerHTML = renderAnswer(data.answer, data.evidence);
     renderEvidence(data.evidence, data.cited);
 

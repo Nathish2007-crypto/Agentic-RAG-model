@@ -1,8 +1,7 @@
 import re
-import time
 from dataclasses import asdict
 
-import requests
+import openai
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -11,9 +10,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from agent.executor import execute
+from agent.planner import make_plan
 from agent.synthesizer import answer
 from llm import get_chat
-from tools.github import fetch_commits, fetch_issues
 
 app = FastAPI(title="Agentic RAG")
 
@@ -21,20 +21,6 @@ app = FastAPI(title="Agentic RAG")
 class AskRequest(BaseModel):
     repo: str
     question: str
-
-
-# 5-minute cache so repeated questions don't hit GitHub rate limits
-_cache = {}
-CACHE_SECONDS = 300
-
-
-def get_evidence(repo):
-    now = time.time()
-    if repo in _cache and now - _cache[repo][0] < CACHE_SECONDS:
-        return _cache[repo][1]
-    evidence = fetch_issues(repo) + fetch_commits(repo)
-    _cache[repo] = (now, evidence)
-    return evidence
 
 
 @app.post("/api/ask")
@@ -47,13 +33,24 @@ def ask(req: AskRequest):
     if not question:
         raise HTTPException(400, "Question is empty")
 
+    chat = get_chat()
     try:
-        evidence = get_evidence(repo)
-    except requests.HTTPError as e:
-        raise HTTPException(502, f"GitHub error {e.response.status_code}. Check the repo name or your token.")
+        # 1. Decompose: LLM splits the question and picks tools
+        plan, used_fallback = make_plan(question, chat)
 
-    result = answer(question, evidence, get_chat())
+        # 2. Retrieve: run the chosen tools in parallel
+        evidence, steps = execute(repo, plan)
+        if not evidence and all(s["error"] for s in steps):
+            raise HTTPException(502, f"GitHub error: {steps[0]['error']}")
+
+        # 3. Synthesize: cited answer from the evidence
+        result = answer(question, evidence, chat, [s["question"] for s in steps])
+    except openai.APIError as e:
+        raise HTTPException(503, f"The AI model is busy or unreachable. Try again in a minute. ({type(e).__name__})")
+
     return {
+        "plan": steps,
+        "plan_fallback": used_fallback,
         "answer": result.text,
         "cited": result.cited,
         "bad_citations": result.bad_citations,
