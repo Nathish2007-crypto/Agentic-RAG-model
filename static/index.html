@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Q&amp;A</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Ask about a GitHub project</h1>
+    <p class="sub">Answers come from live GitHub data, and every claim links to its source.</p>
+  </header>
+
+  <form id="ask-form">
+    <input id="repo" type="text" placeholder="owner/repo" required>
+    <input id="question" type="text" placeholder="What's the status of this project?" required>
+    <button type="submit" id="ask-btn">Ask</button>
+  </form>
+
+  <p id="status"></p>
+
+  <main id="results" hidden>
+    <section class="answer-panel">
+      <h2>Answer</h2>
+      <div id="answer"></div>
+      <p id="warning" class="warning" hidden></p>
+    </section>
+    <aside class="evidence-panel">
+      <h2>Evidence <span id="ev-count"></span></h2>
+      <div id="evidence"></div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
