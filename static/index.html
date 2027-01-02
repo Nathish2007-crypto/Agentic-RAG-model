@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Q&amp;A</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -17,11 +17,15 @@
     <input id="question" type="text" placeholder="What's the status of this project?" required>
     <button type="submit" id="ask-btn">Ask</button>
   </form>
-
+  <section id="history-panel" class="history-panel" hidden>
+    <h2>Earlier questions about this repo</h2>
+    <ul id="history"></ul>
+  </section>
   <p id="status"></p>
   <section id="plan-panel" class="plan-panel" hidden>
     <h2>Agent plan</h2>
     <p id="plan-note" class="plan-note" hidden></p>
+    <p id="memory-note" class="memory-note" hidden></p>
     <ol id="plan"></ol>
   </section>
   <main id="results" hidden>
@@ -36,6 +40,6 @@
     </aside>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
