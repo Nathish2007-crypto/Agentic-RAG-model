@@ -4,3 +4,5 @@ requests
 openai
 python-dotenv
 httpx
+google-api-python-client
+google-auth-oauthlib
